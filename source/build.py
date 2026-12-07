@@ -1,0 +1,10 @@
+import json,sys
+t=open('src/index.template.html').read(); css=open('src/app.css').read(); app=open('src/app.js').read()
+def build(mode, cfg, out, head=''):
+    be=open(f'src/backend-{mode}.js').read()
+    s=t.replace('/*CSS*/',css).replace('/*CONFIG*/','window.APP_CONFIG='+json.dumps(cfg,ensure_ascii=False)+';').replace('/*BACKEND*/',be).replace('/*APP*/',app).replace('<!--HEAD_SCRIPTS-->',head)
+    open(out,'w').write(s); print(out,len(s))
+build('demo',{'mode':'demo'},'dist/demo.html')
+cfg=json.load(open('site.config.json')) if __import__('os').path.exists('site.config.json') else {'url':'https://PROJET.supabase.co','anonKey':'CLE_PUBLIQUE'}
+cfg['mode']='supabase'
+build('supabase',cfg,'dist/site/index.html','<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>')
