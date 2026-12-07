@@ -51,23 +51,44 @@
   }
 
   /* ---------------- Écrans ---------------- */
+  const PARTNERS = CFG.partners || [
+    {name:'CARTE Assurances', title:true}, {name:'Délice'}, {name:'OMODA'}, {name:'Global Net'}, {name:'Bioderma'},
+    {name:'Spiga'}, {name:'QNB'}, {name:'Floralies'}, {name:'Doppelherz Aktiv'}, {name:'HydraWay'}];
+  const logoUse = (fill, cls='') => `<svg class="${cls}" viewBox="0 0 495 505" fill="${fill}" role="img" aria-label="Padel Society"><use href="#ps-logo"/></svg>`;
+  const plogo = (p) => `<div class="plogo">${p.logo && /^(https:|\.\/|\/|data:image)/.test(p.logo) ? `<img src="${esc(p.logo)}" alt="${esc(p.name)}">` : esc(p.name)}</div>`;
   function home(){
     const done = Object.keys(state.preds).length;
+    const kick = new Date('2026-12-14T09:00:00+01:00'), ms = kick - now();
+    const d = Math.max(0, Math.floor(ms/864e5)), h = Math.max(0, Math.floor(ms%864e5/36e5)), m = Math.max(0, Math.floor(ms%36e5/6e4));
+    const title = PARTNERS.find(p=>p.title), others = PARTNERS.filter(p=>!p.title);
+    const court = `<svg class="court" viewBox="0 0 200 400" fill="none" stroke="#D2BB71" stroke-width="3" aria-hidden="true"><rect x="10" y="10" width="180" height="380" rx="6"/><line x1="10" y1="200" x2="190" y2="200" stroke-width="5"/><line x1="10" y1="110" x2="190" y2="110"/><line x1="10" y1="290" x2="190" y2="290"/><line x1="100" y1="110" x2="100" y2="290"/></svg>`;
     return `
-    <section class="card hero">
-      <p class="small muted">Championnat de padel Tunisie · 1re édition</p>
-      <h1>Pronostiquez les 12 paires championnes</h1>
-      <p class="muted">Du 14 au 19 décembre 2026. Choisissez la paire que vous voyez gagner dans chaque catégorie : 10 points par bon choix, 120 points au maximum. Jeu gratuit.</p>
-      <p style="margin-top:14px">${state.me ? `<a class="btn" href="#/categories">Mes 12 pronostics · ${done}/12</a>` : `<a class="btn" href="#/connexion">Participer</a>`}</p>
+    <section class="landing">
+      ${court}
+      ${logoUse('#D2BB71','logo')}
+      <p class="kick">Championnat de padel Tunisie · 14–19 décembre 2026</p>
+      <h1>Le grand jeu des <em>pronostics</em></h1>
+      <p class="lead">Qui soulèvera le titre dans chacune des 12 catégories ? Choisissez vos paires championnes, marquez 10 points par bon choix et grimpez au classement. C'est gratuit.</p>
+      <div class="cta">${state.me ? `<a class="btn" href="#/categories">Mes pronostics · ${done}/12</a><a class="btn ghost" href="#/classement">Classement</a>` : `<a class="btn" href="#/connexion">Je participe</a><a class="btn ghost" href="#/categories">Voir les catégories</a>`}</div>
+      ${ms > 0 ? `<div class="count" aria-label="Avant le début du championnat"><div><b>${d}</b><span>jours</span></div><div><b>${h}</b><span>heures</span></div><div><b>${m}</b><span>minutes</span></div></div>` : `<p class="kick" style="margin-top:20px">Le championnat est lancé</p>`}
     </section>
-    <div class="card"><h2 style="margin-top:0">Comment ça marche</h2>
-      <p><b>1.</b> Créez votre compte avec votre e-mail et un pseudonyme.</p>
-      <p><b>2.</b> Dans chaque catégorie, choisissez une paire avant la clôture (5 minutes avant son premier match).</p>
-      <p><b>3.</b> Vous pouvez changer d'avis jusqu'à la clôture.</p>
-      <p><b>4.</b> Quand l'organisation valide la paire championne, vous gagnez 10 points si vous l'aviez choisie.</p>
-      <p><a href="#/reglement">Lire le règlement</a></p></div>
-    <div class="card"><h3>Lots</h3><p class="muted small">${esc(CFG.prizes || 'Les lots des meilleurs pronostiqueurs seront annoncés par l’organisation.')}</p></div>
-    <div class="card"><h3>Partenaires</h3><div class="sponsors">${(CFG.sponsors||['Partenaire 1','Partenaire 2','Partenaire 3']).map(s=>`<span>${esc(s)}</span>`).join('')}</div></div>`;
+    <div class="facts"><div><b>12</b><span>catégories</span></div><div><b>10</b><span>points par bon choix</span></div><div><b>120</b><span>points maximum</span></div></div>
+    <div class="card"><h2 style="margin-top:0">Comment jouer</h2><div class="steps">
+      <div><p><b>Inscrivez-vous</b> avec votre e-mail et un pseudonyme. Pas de mot de passe : un code vous est envoyé.</p></div>
+      <div><p><b>Choisissez une paire</b> dans chaque catégorie, avant la clôture, 5 minutes avant son premier match.</p></div>
+      <div><p><b>Changez d'avis</b> autant que vous voulez jusqu'à la clôture.</p></div>
+      <div><p><b>Marquez 10 points</b> quand votre paire est sacrée championne, et suivez votre rang en direct.</p></div>
+    </div><p style="margin-top:12px"><a href="#/reglement">Lire le règlement</a></p></div>
+    <h2>Les 12 catégories</h2>
+    <div class="cats-mini">${(state.cats.length ? state.cats : []).map(c=>`<a href="#/categorie/${c.id}"><b>${String(c.id).padStart(2,'0')}</b>${esc(c.label)}</a>`).join('') || '<p class="muted">Les catégories seront publiées très bientôt.</p>'}</div>
+    <div class="card"><h3>À gagner</h3><p class="muted">${esc(CFG.prizes || 'Les lots des meilleurs pronostiqueurs seront annoncés très bientôt.')}</p></div>
+    <section class="partners" aria-label="Partenaires">
+      <h2>Nos partenaires</h2><p class="small" style="color:#C9D3DF;margin:0">Ils soutiennent le championnat et le jeu des pronostics.</p>
+      ${title ? `<div class="title">${plogo(title)}</div>` : ''}
+      <div class="pgrid">${others.map(plogo).join('')}</div>
+      <div class="org">${logoUse('#D2BB71')}<span>Organisé par <b style="color:#fff">Padel Society</b> · Charguia, Tunis</span></div>
+    </section>
+    <p class="foot">Jeu gratuit, sans obligation d'achat · <a href="#/reglement">Règlement</a></p>`;
   }
 
   function categories(){
