@@ -241,8 +241,9 @@ create trigger profiles_guard before update on public.profiles for each row exec
 create policy "admins: lecture admin" on public.admins for select using (user_id = auth.uid());
 
 create policy "catégories: lecture publique" on public.categories for select using (published or public.is_admin());
-create policy "paires: lecture publique" on public.pairs for select
+create policy "paires: lecture inscrits" on public.pairs for select to authenticated
   using (public.is_admin() or exists (select 1 from public.categories c where c.id = category_id and c.published));
+revoke select on public.pairs from anon;
 create policy "paires: admin" on public.pairs for all using (public.is_admin()) with check (public.is_admin());
 
 create policy "pronostics: lire les siens" on public.predictions for select using (user_id = auth.uid() or public.is_admin());
