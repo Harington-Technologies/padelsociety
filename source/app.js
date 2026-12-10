@@ -84,7 +84,7 @@
       <p>${esc(CFG.sponsorText || 'The Mora Sahara Tozeur, resort 5 étoiles aux portes du Sahara, accompagne le championnat de padel Tunisie 2026 et son jeu des pronostics.')}</p>
       <p style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="#/the-mora">Découvrir the mora</a><a class="btn ghost" style="color:#fff;border:1.5px solid rgba(255,255,255,.35);background:transparent" href="${esc(BOOK)}" target="_blank" rel="noopener">Réserver</a></p>
     </section>
-    <div class="orgline">${logoUse('#6E5A57')}<span>Organisé par Padel Society · Charguia, Tunis</span></div>
+
     <p class="foot">Jeu gratuit, sans obligation d'achat · <a href="#/reglement">Règlement</a></p>`;
   }
 
