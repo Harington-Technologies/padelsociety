@@ -209,3 +209,4 @@ tr.me td{background:var(--gold2)}
 .credits .cb b{font-family:var(--display);font-size:21px;font-weight:600}
 .credits .hlogo img{height:46px;width:auto;display:block}
 .credits .hword{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:.22em;font-size:15px}
+.hdr .pshdr{width:26px;height:27px;flex:none;margin-left:12px;opacity:.95}
