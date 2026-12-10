@@ -140,3 +140,42 @@ tr.me td{background:#FBF6E6}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin:26px 0 8px}
 @media (max-width:420px){.landing h1{font-size:38px}.pgrid{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:700px){.landing{border-radius:0 0 28px 28px;padding:48px 40px 40px}.landing h1{font-size:60px}.landing .court{width:420px;right:-40px}}
+
+/* ---- Habillage The Mora (sponsor unique) ---- */
+:root{--bg:#1B0F0F;--bg2:#2E1B1A;--ink:#1B0F0F;--muted:#6E5A57;--line:#EBD9D3;--accent:#F7DED7;--accent-ink:#1B0F0F;--gold:#F7DED7;--gold2:#FBEDE9;--dgold:#8C5A52;--soft:#FBF4F1;--display:"Cormorant Garamond",Georgia,serif}
+h1,h2{font-family:var(--display);text-transform:none;letter-spacing:0;font-weight:600}
+h1{font-size:38px;line-height:1.05}
+h2{font-size:28px}
+h3{font-family:var(--font)}
+.hdr{background:var(--bg);border-bottom:1px solid rgba(247,222,215,.18)}
+.brand .mora{width:96px;height:20px}
+.brand span{font-family:var(--font);font-size:12.5px;font-weight:500;letter-spacing:.04em;color:#E9D2CB;border-left:1px solid rgba(247,222,215,.35);padding-left:12px;text-transform:none}
+.brand small{display:none}
+.btn{background:var(--accent);color:var(--bg)}
+.btn.dark{background:var(--bg);color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--bg);color:var(--accent);border-color:var(--bg)}
+.cat .num{background:var(--bg);color:var(--accent);font-family:var(--display);font-size:24px;font-weight:600}
+.pair[aria-checked="true"]{background:var(--gold2)}
+.pair[aria-checked="true"] .radio::after{background:var(--accent)}
+.progress span{background:linear-gradient(90deg,var(--dgold),#E8B9AD)}
+tr.me td{background:var(--gold2)}
+.tabbar a[aria-current="page"] .i{background:var(--bg);color:var(--accent)}
+.landing{background:radial-gradient(110% 80% at 85% 0%,#3A2321 0%,var(--bg) 60%)}
+.landing .mora-hero{width:min(320px,78%);height:auto;display:block;margin:4px 0 2px}
+.landing .kick{color:#E8B9AD}
+.landing h1{font-size:50px;font-weight:600}
+.landing h1 em{font-style:italic;color:var(--accent)}
+.landing .lead{color:#E9D9D4}
+.count div{border-color:rgba(247,222,215,.3)}
+.count b{color:var(--accent);font-family:var(--display);font-weight:600;font-size:38px}
+.facts b{font-family:var(--display);font-weight:600;font-size:38px;color:var(--bg)}
+.steps div::before{background:var(--bg);color:var(--accent);font-family:var(--display);font-size:20px}
+.cats-mini a b{color:var(--dgold);font-family:var(--display);font-size:20px}
+.sponsor{background:var(--bg);color:#F4E7E3;border-radius:22px;padding:28px 20px;margin:18px 0;text-align:center}
+.sponsor .lbl{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:#E8B9AD;margin:0 0 14px}
+.sponsor svg{width:min(300px,80%);height:auto}
+.sponsor p{color:#E9D9D4;max-width:440px;margin:14px auto 0}
+.orgline{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:13.5px;margin-top:16px}
+.orgline svg{width:20px;height:21px}
+@media (min-width:700px){.landing h1{font-size:68px}}
+.n-info{background:#F7E7E2;color:#5A2F2A}.n-info a{color:#5A2F2A}

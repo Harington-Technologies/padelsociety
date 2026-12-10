@@ -51,22 +51,18 @@
   }
 
   /* ---------------- Écrans ---------------- */
-  const PARTNERS = CFG.partners || [
-    {name:'CARTE Assurances', title:true}, {name:'Délice'}, {name:'OMODA'}, {name:'Global Net'}, {name:'Bioderma'},
-    {name:'Spiga'}, {name:'QNB'}, {name:'Floralies'}, {name:'Doppelherz Aktiv'}, {name:'HydraWay'}];
   const logoUse = (fill, cls='') => `<svg class="${cls}" viewBox="0 0 495 505" fill="${fill}" role="img" aria-label="Padel Society"><use href="#ps-logo"/></svg>`;
   const plogo = (p) => `<div class="plogo">${p.logo && /^(https:|\.\/|\/|data:image)/.test(p.logo) ? `<img src="${esc(p.logo)}" alt="${esc(p.name)}">` : esc(p.name)}</div>`;
   function home(){
     const done = Object.keys(state.preds).length;
     const kick = new Date('2026-12-14T09:00:00+01:00'), ms = kick - now();
     const d = Math.max(0, Math.floor(ms/864e5)), h = Math.max(0, Math.floor(ms%864e5/36e5)), m = Math.max(0, Math.floor(ms%36e5/6e4));
-    const title = PARTNERS.find(p=>p.title), others = PARTNERS.filter(p=>!p.title);
-    const court = `<svg class="court" viewBox="0 0 200 400" fill="none" stroke="#D2BB71" stroke-width="3" aria-hidden="true"><rect x="10" y="10" width="180" height="380" rx="6"/><line x1="10" y1="200" x2="190" y2="200" stroke-width="5"/><line x1="10" y1="110" x2="190" y2="110"/><line x1="10" y1="290" x2="190" y2="290"/><line x1="100" y1="110" x2="100" y2="290"/></svg>`;
+        const court = `<svg class="court" viewBox="0 0 200 400" fill="none" stroke="#F7DED7" stroke-width="3" aria-hidden="true"><rect x="10" y="10" width="180" height="380" rx="6"/><line x1="10" y1="200" x2="190" y2="200" stroke-width="5"/><line x1="10" y1="110" x2="190" y2="110"/><line x1="10" y1="290" x2="190" y2="290"/><line x1="100" y1="110" x2="100" y2="290"/></svg>`;
     return `
     <section class="landing">
       ${court}
-      ${logoUse('#D2BB71','logo')}
-      <p class="kick">Championnat de padel Tunisie · 14–19 décembre 2026</p>
+      <svg class="mora-hero" viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
+      <p class="kick">présente · Championnat de padel Tunisie · 14–19 décembre 2026</p>
       <h1>Le grand jeu des <em>pronostics</em></h1>
       <p class="lead">Qui soulèvera le titre dans chacune des 12 catégories ? Choisissez vos paires championnes, marquez 10 points par bon choix et grimpez au classement. C'est gratuit.</p>
       <div class="cta">${state.me ? `<a class="btn" href="#/categories">Mes pronostics · ${done}/12</a><a class="btn ghost" href="#/classement">Classement</a>` : `<a class="btn" href="#/connexion">Je participe</a><a class="btn ghost" href="#/categories">Voir les catégories</a>`}</div>
@@ -82,12 +78,12 @@
     <h2>Les 12 catégories</h2>
     <div class="cats-mini">${(state.cats.length ? state.cats : []).map(c=>`<a href="#/categorie/${c.id}"><b>${String(c.id).padStart(2,'0')}</b>${esc(c.label)}</a>`).join('') || '<p class="muted">Les catégories seront publiées très bientôt.</p>'}</div>
     <div class="card"><h3>À gagner</h3><p class="muted">${esc(CFG.prizes || 'Les lots des meilleurs pronostiqueurs seront annoncés très bientôt.')}</p></div>
-    <section class="partners" aria-label="Partenaires">
-      <h2>Nos partenaires</h2><p class="small" style="color:#C9D3DF;margin:0">Ils soutiennent le championnat et le jeu des pronostics.</p>
-      ${title ? `<div class="title">${plogo(title)}</div>` : ''}
-      <div class="pgrid">${others.map(plogo).join('')}</div>
-      <div class="org">${logoUse('#D2BB71')}<span>Organisé par <b style="color:#fff">Padel Society</b> · Charguia, Tunis</span></div>
+    <section class="sponsor" aria-label="Sponsor officiel">
+      <p class="lbl">Sponsor officiel du championnat</p>
+      <svg viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
+      <p>${esc(CFG.sponsorText || 'the mora accompagne le championnat de padel Tunisie 2026 et son jeu des pronostics.')}</p>
     </section>
+    <div class="orgline">${logoUse('#6E5A57')}<span>Organisé par Padel Society · Charguia, Tunis</span></div>
     <p class="foot">Jeu gratuit, sans obligation d'achat · <a href="#/reglement">Règlement</a></p>`;
   }
 
