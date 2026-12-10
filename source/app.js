@@ -78,7 +78,7 @@
     <h2>Les 12 catégories</h2>
     <div class="cats-mini">${(state.cats.length ? state.cats : []).map(c=>`<a href="#/categorie/${c.id}"><b>${String(c.id).padStart(2,'0')}</b>${esc(c.label)}</a>`).join('') || '<p class="muted">Les catégories seront publiées très bientôt.</p>'}</div>
     <div class="card"><h3>À gagner</h3><p class="muted">${esc(CFG.prizes || 'Les lots des meilleurs pronostiqueurs seront annoncés très bientôt.')}</p></div>
-    <section class="sponsor" aria-label="Sponsor officiel">
+    <section class="sponsor photo-band" aria-label="Sponsor officiel" style="background-image:linear-gradient(rgba(27,15,15,.7),rgba(27,15,15,.92)),url('${P('piscine')}')">
       <p class="lbl">Sponsor officiel du championnat</p>
       <svg viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
       <p>${esc(CFG.sponsorText || 'The Mora Sahara Tozeur, resort 5 étoiles aux portes du Sahara, accompagne le championnat de padel Tunisie 2026 et son jeu des pronostics.')}</p>
@@ -245,26 +245,31 @@
 
 
   const BOOK = CFG.bookingUrl || 'https://www.themora.com/sahara-tozeur';
+  const P = (n) => (CFG.photoBase || 'photos/') + n + '.jpg';
+  const tile = (n, t, d) => `<figure class="ptile"><img src="${P(n)}" alt="${esc(t)}" loading="lazy"><figcaption><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</figcaption></figure>`;
   function mora(){
-    const photos = (CFG.photos||[]);
     return `
-    <section class="landing mora-page">
+    <section class="landing mora-page photo-hero" style="background-image:linear-gradient(180deg,rgba(27,15,15,.35) 0%,rgba(27,15,15,.55) 45%,rgba(27,15,15,.96) 100%),url('${P('lever-soleil')}')">
       <svg class="mora-hero" viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
       <p class="kick">Sponsor officiel · Championnat de padel Tunisie 2026</p>
       <h1>Le désert, <em>en toute liberté</em></h1>
       <p class="lead">The Mora Sahara Tozeur est un resort 5 étoiles posé aux portes du Sahara, entre dunes dorées et lacs salés. Un luxe décontracté, où chacun vit son séjour à son rythme.</p>
       <div class="cta"><a class="btn" href="${esc(BOOK)}" target="_blank" rel="noopener">Réserver un séjour</a><a class="btn ghost" href="#/">Retour au jeu</a></div>
     </section>
-    ${photos.length ? `<div class="gallery" role="list">${photos.map(p=>`<figure role="listitem"><img src="${esc(p.src)}" alt="${esc(p.alt||'The Mora Sahara Tozeur')}" loading="lazy">${p.caption?`<figcaption>${esc(p.caption)}</figcaption>`:''}</figure>`).join('')}</div>` : ''}
     <div class="facts"><div><b>5★</b><span>resort</span></div><div><b>93</b><span>suites et villas</span></div><div><b>6,5 km</b><span>de l'aéroport de Tozeur</span></div></div>
-    <div class="card"><h2 style="margin-top:0">Le séjour</h2>
-      <p><b>Suites et villas</b> d'inspiration nord-africaine, des suites avec vue jardin aux villas avec piscine privée, dont des villas familiales à deux chambres.</p>
-      <p><b>The Pause Spa</b> : hammam, massages et espaces bien-être, ouvert tous les jours.</p>
-      <p><b>Tables et bars</b> : un restaurant principal ouvert jour et nuit, une cuisine asiatique, des soirées barbecue berbère en plein air, le Lobby Bar et le bar de la piscine.</p>
-      <p><b>Sport et famille</b> : piscines, terrain multisport, tennis de table, salle de fitness, piscine et salle de jeux pour les enfants.</p>
+    <h2>Le séjour</h2>
+    <div class="pgrid2">
+      ${tile('villa-chott','Villas avec piscine privée','Vue sur le Chott el Djerid')}
+      ${tile('chambre','Suites et villas','93 hébergements d’inspiration nord-africaine')}
+      ${tile('piscine','Piscines','Au milieu des palmiers')}
+      ${tile('hammam','The Pause Spa','Hammam, massages, bien-être')}
+      ${tile('mekong','Restaurants','Restaurant principal, cuisine asiatique, barbecue berbère')}
+      ${tile('bar-nuit','Bars','Lobby Bar et bar de la piscine')}
     </div>
-    <div class="card"><h2 style="margin-top:0">Autour de l'hôtel</h2>
-      <p>Le Chott el Djerid, plus grand lac salé du Sahara, les villages berbères de Chebika et Tamerza, la médina de Tozeur et les décors de tournage de Star Wars : le désert devient le cœur du voyage.</p>
+    <h2>Autour de l'hôtel</h2>
+    <p class="muted">Le désert devient le cœur du voyage : lac salé, villages berbères, médina et décors de cinéma.</p>
+    <div class="gallery" role="list">
+      ${[['diner','Dîner sous les étoiles'],['desert','Les dunes du Sahara'],['star-wars','Les décors de Star Wars'],['medina','La médina de Tozeur'],['villa-crepuscule','Villa royale au crépuscule']].map(([n,c])=>`<figure role="listitem"><img src="${P(n)}" alt="${esc(c)}" loading="lazy"><figcaption>${esc(c)}</figcaption></figure>`).join('')}
     </div>
     <h2>Une marque, deux adresses</h2>
     <div class="hotel card"><p class="lbl2">Tunisie · Sahara</p><h3>The Mora Sahara Tozeur</h3>
@@ -273,13 +278,13 @@
     <div class="hotel card"><p class="lbl2">Tanzanie · Zanzibar</p><h3>The Mora Zanzibar</h3>
       <p class="muted">Sur la plage de Muyuni à Matemwe, face à l'île de Mnemba : 250 suites, six piscines, quatre restaurants et des activités nautiques.</p>
       <p class="hbtn"><a class="btn sec" href="https://www.themora.com/zanzibar/" target="_blank" rel="noopener">Découvrir</a><a class="btn dark" href="https://reservations.themora.com/?chain=28165&brand=TMR&hotel=45447&config=TMR&theme=TMR&level=chain&locale=fr-FR&src=TMR-EN&rooms=1&adult=2" target="_blank" rel="noopener">Réserver</a></p></div>
-    <section class="sponsor">
+    <section class="sponsor photo-band" style="background-image:linear-gradient(rgba(27,15,15,.72),rgba(27,15,15,.9)),url('${P('villa-crepuscule')}')">
       <p class="lbl">Réservations</p>
       <svg viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
       <p>The Mora Sahara Tozeur · Mrah Lahwar, 2200 Tozeur<br>Téléphone : +216 70 100 800</p>
       <p style="margin-top:16px"><a class="btn" href="${esc(BOOK)}" target="_blank" rel="noopener">Voir les disponibilités</a></p>
     </section>
-    <p class="foot">Informations issues du site officiel themora.com.</p>`;
+    <p class="foot">Photos et informations : The Mora Sahara Tozeur · themora.com</p>`;
   }
 
   /* ---------------- Administration ---------------- */

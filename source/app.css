@@ -188,3 +188,15 @@ tr.me td{background:var(--gold2)}
 .gallery figcaption{position:absolute;left:12px;bottom:10px;color:#fff;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 @media (min-width:700px){.gallery figure{flex-basis:46%}}
 .hotel .lbl2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dgold);margin:0 0 4px;font-weight:600}.hotel h3{font-family:var(--display);font-size:26px;font-weight:600}.hbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.photo-hero{background-size:cover;background-position:center;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end}
+.photo-hero .court{display:none}
+.photo-band{background-size:cover;background-position:center}
+.pgrid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ptile{margin:0;border-radius:16px;overflow:hidden;background:var(--bg);position:relative;aspect-ratio:4/5}
+.ptile img{width:100%;height:100%;object-fit:cover;display:block}
+.ptile figcaption{position:absolute;inset:auto 0 0 0;padding:28px 12px 12px;background:linear-gradient(transparent,rgba(27,15,15,.88));color:#fff}
+.ptile figcaption b{display:block;font-family:var(--display);font-size:20px;font-weight:600;line-height:1.1}
+.ptile figcaption span{font-size:12.5px;color:#F1DED8}
+@media (min-width:700px){.pgrid2{grid-template-columns:repeat(3,1fr)}.photo-hero{min-height:620px}}
+.facts b{white-space:nowrap;font-size:clamp(26px,8vw,38px)}
