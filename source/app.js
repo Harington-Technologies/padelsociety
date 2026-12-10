@@ -267,10 +267,12 @@
       <p>Le Chott el Djerid, plus grand lac salé du Sahara, les villages berbères de Chebika et Tamerza, la médina de Tozeur et les décors de tournage de Star Wars : le désert devient le cœur du voyage.</p>
     </div>
     <h2>Une marque, deux adresses</h2>
-    <div class="cats-mini">
-      <a href="${esc(BOOK)}" target="_blank" rel="noopener"><b>TN</b>The Mora Sahara Tozeur · Tunisie</a>
-      <a href="https://www.themora.com" target="_blank" rel="noopener"><b>TZ</b>The Mora Zanzibar · Tanzanie</a>
-    </div>
+    <div class="hotel card"><p class="lbl2">Tunisie · Sahara</p><h3>The Mora Sahara Tozeur</h3>
+      <p class="muted">Resort 5 étoiles au cœur du désert : 93 suites et villas, piscines privées, spa et soirées berbères.</p>
+      <p class="hbtn"><a class="btn dark" href="${esc(BOOK)}" target="_blank" rel="noopener">Découvrir et réserver</a></p></div>
+    <div class="hotel card"><p class="lbl2">Tanzanie · Zanzibar</p><h3>The Mora Zanzibar</h3>
+      <p class="muted">Sur la plage de Muyuni à Matemwe, face à l'île de Mnemba : 250 suites, six piscines, quatre restaurants et des activités nautiques.</p>
+      <p class="hbtn"><a class="btn sec" href="https://www.themora.com/zanzibar/" target="_blank" rel="noopener">Découvrir</a><a class="btn dark" href="https://reservations.themora.com/?chain=28165&brand=TMR&hotel=45447&config=TMR&theme=TMR&level=chain&locale=fr-FR&src=TMR-EN&rooms=1&adult=2" target="_blank" rel="noopener">Réserver</a></p></div>
     <section class="sponsor">
       <p class="lbl">Réservations</p>
       <svg viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
