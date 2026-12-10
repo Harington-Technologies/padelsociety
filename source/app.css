@@ -207,5 +207,5 @@ tr.me td{background:var(--gold2)}
 .credits .cb{display:flex;align-items:center;gap:9px;font-size:17px}
 .credits .cb svg{width:30px;height:31px;color:#1B0F0F}
 .credits .cb b{font-family:var(--display);font-size:21px;font-weight:600}
-.credits .hlogo img{height:26px;width:auto;display:block}
+.credits .hlogo img{height:46px;width:auto;display:block}
 .credits .hword{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:.22em;font-size:15px}
