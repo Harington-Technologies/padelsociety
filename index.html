@@ -190,6 +190,14 @@ tr.me td{background:var(--gold2)}
 .orgline svg{width:20px;height:21px}
 @media (min-width:700px){.landing h1{font-size:68px}}
 .n-info{background:#F7E7E2;color:#5A2F2A}.n-info a{color:#5A2F2A}
+
+.tabbar .in{grid-template-columns:repeat(5,1fr)}
+.tabbar a .i.m{font-family:var(--display);font-weight:700;font-size:19px}
+.gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:14px -16px 0;padding:0 16px}
+.gallery figure{flex:0 0 82%;margin:0;scroll-snap-align:start;border-radius:18px;overflow:hidden;background:var(--bg);position:relative}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.gallery figcaption{position:absolute;left:12px;bottom:10px;color:#fff;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+@media (min-width:700px){.gallery figure{flex-basis:46%}}
 </style>
 </head>
 <body>
@@ -204,6 +212,7 @@ tr.me td{background:var(--gold2)}
   <a href="#/categories" data-r="categories"><span class="i" aria-hidden="true">▦</span>Catégories</a>
   <a href="#/mes-pronostics" data-r="mes-pronostics"><span class="i" aria-hidden="true">✓</span>Mes pronostics</a>
   <a href="#/classement" data-r="classement"><span class="i" aria-hidden="true">≡</span>Classement</a>
+  <a href="#/the-mora" data-r="the-mora"><span class="i m" aria-hidden="true">m</span>the mora</a>
   <a href="#/compte" data-r="compte"><span class="i" aria-hidden="true">◉</span>Mon compte</a>
 </div></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -350,7 +359,8 @@ tr.me td{background:var(--gold2)}
     <section class="sponsor" aria-label="Sponsor officiel">
       <p class="lbl">Sponsor officiel du championnat</p>
       <svg viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
-      <p>${esc(CFG.sponsorText || 'the mora accompagne le championnat de padel Tunisie 2026 et son jeu des pronostics.')}</p>
+      <p>${esc(CFG.sponsorText || 'The Mora Sahara Tozeur, resort 5 étoiles aux portes du Sahara, accompagne le championnat de padel Tunisie 2026 et son jeu des pronostics.')}</p>
+      <p style="margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="#/the-mora">Découvrir the mora</a><a class="btn ghost" style="color:#fff;border:1.5px solid rgba(255,255,255,.35);background:transparent" href="${esc(BOOK)}" target="_blank" rel="noopener">Réserver</a></p>
     </section>
     <div class="orgline">${logoUse('#6E5A57')}<span>Organisé par Padel Society · Charguia, Tunis</span></div>
     <p class="foot">Jeu gratuit, sans obligation d'achat · <a href="#/reglement">Règlement</a></p>`;
@@ -511,6 +521,43 @@ tr.me td{background:var(--gold2)}
 
   function needLogin(){ return `<div class="card"><h2 style="margin-top:0">Connectez-vous</h2><p>Créez un compte gratuit pour pronostiquer et suivre vos points.</p><a class="btn" href="#/connexion">Participer</a></div>`; }
 
+
+  const BOOK = CFG.bookingUrl || 'https://www.themora.com/sahara-tozeur';
+  function mora(){
+    const photos = (CFG.photos||[]);
+    return `
+    <section class="landing mora-page">
+      <svg class="mora-hero" viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
+      <p class="kick">Sponsor officiel · Championnat de padel Tunisie 2026</p>
+      <h1>Le désert, <em>en toute liberté</em></h1>
+      <p class="lead">The Mora Sahara Tozeur est un resort 5 étoiles posé aux portes du Sahara, entre dunes dorées et lacs salés. Un luxe décontracté, où chacun vit son séjour à son rythme.</p>
+      <div class="cta"><a class="btn" href="${esc(BOOK)}" target="_blank" rel="noopener">Réserver un séjour</a><a class="btn ghost" href="#/">Retour au jeu</a></div>
+    </section>
+    ${photos.length ? `<div class="gallery" role="list">${photos.map(p=>`<figure role="listitem"><img src="${esc(p.src)}" alt="${esc(p.alt||'The Mora Sahara Tozeur')}" loading="lazy">${p.caption?`<figcaption>${esc(p.caption)}</figcaption>`:''}</figure>`).join('')}</div>` : ''}
+    <div class="facts"><div><b>5★</b><span>resort</span></div><div><b>93</b><span>suites et villas</span></div><div><b>6,5 km</b><span>de l'aéroport de Tozeur</span></div></div>
+    <div class="card"><h2 style="margin-top:0">Le séjour</h2>
+      <p><b>Suites et villas</b> d'inspiration nord-africaine, des suites avec vue jardin aux villas avec piscine privée, dont des villas familiales à deux chambres.</p>
+      <p><b>The Pause Spa</b> : hammam, massages et espaces bien-être, ouvert tous les jours.</p>
+      <p><b>Tables et bars</b> : un restaurant principal ouvert jour et nuit, une cuisine asiatique, des soirées barbecue berbère en plein air, le Lobby Bar et le bar de la piscine.</p>
+      <p><b>Sport et famille</b> : piscines, terrain multisport, tennis de table, salle de fitness, piscine et salle de jeux pour les enfants.</p>
+    </div>
+    <div class="card"><h2 style="margin-top:0">Autour de l'hôtel</h2>
+      <p>Le Chott el Djerid, plus grand lac salé du Sahara, les villages berbères de Chebika et Tamerza, la médina de Tozeur et les décors de tournage de Star Wars : le désert devient le cœur du voyage.</p>
+    </div>
+    <h2>Une marque, deux adresses</h2>
+    <div class="cats-mini">
+      <a href="${esc(BOOK)}" target="_blank" rel="noopener"><b>TN</b>The Mora Sahara Tozeur · Tunisie</a>
+      <a href="https://www.themora.com" target="_blank" rel="noopener"><b>TZ</b>The Mora Zanzibar · Tanzanie</a>
+    </div>
+    <section class="sponsor">
+      <p class="lbl">Réservations</p>
+      <svg viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
+      <p>The Mora Sahara Tozeur · Mrah Lahwar, 2200 Tozeur<br>Téléphone : +216 70 100 800</p>
+      <p style="margin-top:16px"><a class="btn" href="${esc(BOOK)}" target="_blank" rel="noopener">Voir les disponibilités</a></p>
+    </section>
+    <p class="foot">Informations issues du site officiel themora.com.</p>`;
+  }
+
   /* ---------------- Administration ---------------- */
   async function adminView(){
     if (!state.me?.isAdmin) return `<p>Accès réservé à l'organisation.</p>`;
@@ -582,7 +629,7 @@ tr.me td{background:var(--gold2)}
   }
 
   /* ---------------- Routage et événements ---------------- */
-  const ROUTES = { '':home, 'categories':categories, 'categorie':category, 'mes-pronostics':mine, 'resultats':results, 'classement':ranking, 'compte':account, 'connexion':login, 'reglement':rules, 'admin':adminView };
+  const ROUTES = { '':home, 'categories':categories, 'categorie':category, 'mes-pronostics':mine, 'resultats':results, 'classement':ranking, 'compte':account, 'connexion':login, 'reglement':rules, 'admin':adminView, 'the-mora':mora };
   async function render(){
     const [r, arg] = location.hash.replace(/^#\/?/,'').split('/');
     const fn = ROUTES[r] || home;
