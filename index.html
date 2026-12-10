@@ -264,10 +264,10 @@ tr.me td{background:var(--gold2)}
         sb.from('categories').select('*').order('id'),
         sb.from('pairs').select('*').order('created_at'),
         sb.from('champions').select('*').eq('is_current', true)]);
-      err(c.error); err(p.error); err(ch.error);
+      err(c.error); err(ch.error); const pd = p.error ? [] : (p.data||[]);
       let counts = {};
       if (admin){ const s = await sb.rpc('admin_stats'); (s.data||[]).forEach(r=>counts[r.category_id]=r.predictions); }
-      return c.data.map(cat => ({...cat, pairs:p.data.filter(x=>x.category_id===cat.id), champion: ch.data.find(x=>x.category_id===cat.id)||null, count:counts[cat.id]}));
+      return c.data.map(cat => ({...cat, pairs:pd.filter(x=>x.category_id===cat.id), champion: ch.data.find(x=>x.category_id===cat.id)||null, count:counts[cat.id]}));
     },
     async myPredictions(){ if (!prof || prof._missing) return {}; const { data, error } = await sb.from('predictions').select('*').eq('user_id', prof.id); err(error);
       const o = {}; data.forEach(r=>o[r.category_id] = r); return o; },
@@ -415,6 +415,7 @@ tr.me td{background:var(--gold2)}
     let pts = '';
     if (s==='validee' && state.me) pts = mine && mine.pair_id===c.champion.pair_id ? `<div class="notice n-ok">✓ Bon pronostic : <b>+10 points</b></div>` : `<div class="notice n-bad">✗ ${mine?'Pronostic non gagnant : 0 point':'Pas de pronostic : 0 point'}</div>`;
     if (s==='neutralisee') pts = `<div class="notice n-warn">Catégorie neutralisée pour le jeu : 0 point pour tous.</div>`;
+    const lock = (!state.me && !c.pairs.length) ? `<div class="notice n-info">Les paires sont réservées aux joueurs inscrits. <a href="#/login">Connecte-toi</a> pour les voir et pronostiquer.</div>` : '';
     const pairs = c.pairs.map(p => {
       const retired = p.status==='retiree', checked = sel===p.id;
       return `<button class="pair ${retired?'retiree':''}" role="radio" aria-checked="${checked}" data-pair="${p.id}" ${(!open||retired)?'disabled':''}>
@@ -430,7 +431,7 @@ tr.me td{background:var(--gold2)}
         <p>Clôture des pronostics : <b>${dt(c.closes_at)}</b>${s==='ouverte'?` · dans ${countdown(c.closes_at)}`:''} <span class="muted">(heure de Tunis)</span></p>
         <p class="muted">Bon choix = 10 points. Les victoires intermédiaires ne rapportent pas de points. <a href="#/reglement">Règlement</a></p>
       </div>
-      ${pts}
+      ${pts}${lock}
       ${champ ? `<div class="notice n-info">Paire championne officielle : <b>${esc(pairName(champ))}</b></div>` : ''}
       ${retiredPick && s==='ouverte' ? `<div class="notice n-warn">La paire que vous aviez choisie s'est retirée. Choisissez une autre paire avant la clôture.</div>` : ''}
       ${!state.me && s==='ouverte' ? `<div class="notice n-info"><a href="#/connexion"><b>Connectez-vous</b></a> pour choisir une paire.</div>` : ''}

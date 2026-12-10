@@ -32,10 +32,10 @@
         sb.from('categories').select('*').order('id'),
         sb.from('pairs').select('*').order('created_at'),
         sb.from('champions').select('*').eq('is_current', true)]);
-      err(c.error); err(p.error); err(ch.error);
+      err(c.error); err(ch.error); const pd = p.error ? [] : (p.data||[]);
       let counts = {};
       if (admin){ const s = await sb.rpc('admin_stats'); (s.data||[]).forEach(r=>counts[r.category_id]=r.predictions); }
-      return c.data.map(cat => ({...cat, pairs:p.data.filter(x=>x.category_id===cat.id), champion: ch.data.find(x=>x.category_id===cat.id)||null, count:counts[cat.id]}));
+      return c.data.map(cat => ({...cat, pairs:pd.filter(x=>x.category_id===cat.id), champion: ch.data.find(x=>x.category_id===cat.id)||null, count:counts[cat.id]}));
     },
     async myPredictions(){ if (!prof || prof._missing) return {}; const { data, error } = await sb.from('predictions').select('*').eq('user_id', prof.id); err(error);
       const o = {}; data.forEach(r=>o[r.category_id] = r); return o; },
