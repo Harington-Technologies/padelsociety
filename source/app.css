@@ -218,3 +218,7 @@ tr.me td{background:var(--gold2)}
 @media (max-width:520px){.credits{gap:22px}.credits .cr{flex-basis:100%}}
 .hdr .hthdr{height:22px;width:auto;flex:none;margin-left:12px;opacity:.95}
 .hdr .hthdr + .pshdr{margin-left:10px}
+.tabbar a{justify-content:flex-start;text-align:center;padding:8px 2px 10px}
+.tabbar a .i{height:26px;display:flex;align-items:center;justify-content:center}
+.tabbar a .t{white-space:nowrap;font-size:12px;line-height:1.2}
+@media (max-width:360px){.tabbar a .t{font-size:11px}}
