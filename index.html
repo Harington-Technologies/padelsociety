@@ -535,7 +535,7 @@ tr.me td{background:var(--gold2)}
   function needLogin(){ return `<div class="card"><h2 style="margin-top:0">Connectez-vous</h2><p>Créez un compte gratuit pour pronostiquer et suivre vos points.</p><a class="btn" href="#/connexion">Participer</a></div>`; }
 
 
-  const BOOK = CFG.bookingUrl || 'https://www.themora.com/sahara-tozeur';
+  const BOOK = CFG.bookingUrl || 'https://reservations.themora.com/?chain=28165&brand=TMR&hotel=97227&config=TMR&theme=TMR&level=chain&locale=fr-FR&src=TMR-EN&rooms=1&adult=2&child=0&productcurrency=TND';
   const P = (n) => (CFG.photoBase || 'photos/') + n + '.jpg';
   const tile = (n, t, d) => `<figure class="ptile"><img src="${P(n)}" alt="${esc(t)}" loading="lazy"><figcaption><b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}</figcaption></figure>`;
   function mora(){
@@ -565,7 +565,7 @@ tr.me td{background:var(--gold2)}
     <h2>Une marque, deux adresses</h2>
     <div class="hotel card"><p class="lbl2">Tunisie · Sahara</p><h3>The Mora Sahara Tozeur</h3>
       <p class="muted">Resort 5 étoiles au cœur du désert : 93 suites et villas, piscines privées, spa et soirées berbères.</p>
-      <p class="hbtn"><a class="btn dark" href="${esc(BOOK)}" target="_blank" rel="noopener">Découvrir et réserver</a></p></div>
+      <p class="hbtn"><a class="btn sec" href="https://www.themora.com/sahara-tozeur" target="_blank" rel="noopener">Découvrir</a><a class="btn dark" href="${esc(BOOK)}" target="_blank" rel="noopener">Réserver</a></p></div>
     <div class="hotel card"><p class="lbl2">Tanzanie · Zanzibar</p><h3>The Mora Zanzibar</h3>
       <p class="muted">Sur la plage de Muyuni à Matemwe, face à l'île de Mnemba : 250 suites, six piscines, quatre restaurants et des activités nautiques.</p>
       <p class="hbtn"><a class="btn sec" href="https://www.themora.com/zanzibar/" target="_blank" rel="noopener">Découvrir</a><a class="btn dark" href="https://reservations.themora.com/?chain=28165&brand=TMR&hotel=45447&config=TMR&theme=TMR&level=chain&locale=fr-FR&src=TMR-EN&rooms=1&adult=2" target="_blank" rel="noopener">Réserver</a></p></div>
