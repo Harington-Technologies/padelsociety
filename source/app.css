@@ -216,3 +216,5 @@ tr.me td{background:var(--gold2)}
 .credits .cb svg{width:36px;height:37px}
 .credits .hlogo img{height:46px}
 @media (max-width:520px){.credits{gap:22px}.credits .cr{flex-basis:100%}}
+.hdr .hthdr{height:22px;width:auto;flex:none;margin-left:12px;opacity:.95}
+.hdr .hthdr + .pshdr{margin-left:10px}
