@@ -258,3 +258,7 @@ grant execute on function public.server_now() to anon, authenticated;
 
 revoke execute on function public.admin_set_champion(smallint,uuid,text), public.admin_update_category(smallint,timestamptz,timestamptz,boolean,text,text),
   public.admin_set_pair_status(uuid,text,text), public.admin_suspend(uuid,text), public.admin_change_pair(uuid,text,text,text), public.admin_stats() from anon;
+
+-- Pénalité : chaque changement de paire coûte 2 points sur le gain (minimum 0)
+-- (appliquée en base par la migration prediction_change_penalty : colonne predictions.changes,
+--  compteur tenu par check_prediction, barème greatest(0, 10 - 2*changes) dans leaderboard)

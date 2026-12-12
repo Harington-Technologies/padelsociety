@@ -66,13 +66,13 @@
       if (d.users[d.me].status!=='active') throw new Error('Pronostic refusé : compte suspendu');
       if (!c || !c.published || c.state!=='open' || !c.closes_at || n >= new Date(c.closes_at)) throw new Error('Les pronostics de cette catégorie sont fermés');
       const p = c.pairs.find(x=>x.id===pairId); if (!p || p.status!=='inscrite') throw new Error('Cette paire ne peut pas être choisie dans cette catégorie');
-      const prev = d.preds[d.me][catId]; d.preds[d.me][catId] = {pair_id:pairId, created_at:prev?prev.created_at:n.toISOString(), updated_at:n.toISOString()}; save();
+      const prev = d.preds[d.me][catId]; d.preds[d.me][catId] = {pair_id:pairId, changes:prev?(prev.changes||0)+(prev.pair_id!==pairId?1:0):0, created_at:prev?prev.created_at:n.toISOString(), updated_at:n.toISOString()}; save();
       return delay(d.preds[d.me][catId]);
     },
     async leaderboard(){
       const d = load(), rows = [];
       for (const [id,u] of Object.entries(d.users)){ if (u.status!=='active') continue; let pts=0, ok=0;
-        for (const c of d.cats){ const ch = curChampion(c.id), pr = (d.preds[id]||{})[c.id]; if (ch && c.state!=='neutralized' && pr && pr.pair_id===ch.pair_id){ pts+=10; ok++; } }
+        for (const c of d.cats){ const ch = curChampion(c.id), pr = (d.preds[id]||{})[c.id]; if (ch && c.state!=='neutralized' && pr && pr.pair_id===ch.pair_id){ pts+=Math.max(0,10-2*(pr.changes||0)); ok++; } }
         rows.push({pseudo:u.pseudo, points:pts, correct:ok, me:id===d.me}); }
       rows.sort((a,b)=>b.points-a.points||a.pseudo.localeCompare(b.pseudo));
       rows.forEach((r,i)=>{ r.pos = i>0 && rows[i-1].points===r.points ? rows[i-1].pos : i+1; });

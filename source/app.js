@@ -32,6 +32,8 @@
 
 
   /* Boîte de dialogue maison (les fenêtres natives peuvent être bloquées). */
+  const NCAT = CFG.nCategories || 10, PEN = 2;
+  const gain = m => Math.max(0, 10 - PEN*((m && m.changes) || 0));
   function ask(o){ return new Promise(res => {
     const d = document.createElement('div'); d.className = 'modal'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true');
     d.innerHTML = `<form class="card"><h3>${esc(o.title)}</h3>${o.text?`<p class="small" style="white-space:pre-line">${esc(o.text)}</p>`:''}
@@ -64,18 +66,18 @@
       <svg class="mora-hero" viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
       <p class="kick">présente · Championnat de padel Tunisie · 14–19 décembre 2026</p>
       <h1>Le grand jeu des <em>pronostics</em></h1>
-      <p class="lead">Qui soulèvera le titre dans chacune des 12 catégories ? Choisissez vos paires championnes, marquez 10 points par bon choix et grimpez au classement. C'est gratuit.</p>
-      <div class="cta">${state.me ? `<a class="btn" href="#/categories">Mes pronostics · ${done}/12</a><a class="btn ghost" href="#/classement">Classement</a>` : `<a class="btn" href="#/connexion">Je participe</a><a class="btn ghost" href="#/categories">Voir les catégories</a>`}</div>
+      <p class="lead">Qui soulèvera le titre dans chacune des ${NCAT} catégories ? Choisissez vos paires championnes, marquez 10 points par bon choix et grimpez au classement. C'est gratuit.</p>
+      <div class="cta">${state.me ? `<a class="btn" href="#/categories">Mes pronostics · ${done}/${NCAT}</a><a class="btn ghost" href="#/classement">Classement</a>` : `<a class="btn" href="#/connexion">Je participe</a><a class="btn ghost" href="#/categories">Voir les catégories</a>`}</div>
       ${ms > 0 ? `<div class="count" aria-label="Avant le début du championnat"><div><b>${d}</b><span>jours</span></div><div><b>${h}</b><span>heures</span></div><div><b>${m}</b><span>minutes</span></div></div>` : `<p class="kick" style="margin-top:20px">Le championnat est lancé</p>`}
     </section>
-    <div class="facts"><div><b>12</b><span>catégories</span></div><div><b>10</b><span>points par bon choix</span></div><div><b>120</b><span>points maximum</span></div></div>
+    <div class="facts"><div><b>${NCAT}</b><span>catégories</span></div><div><b>10</b><span>points par bon choix</span></div><div><b>−${PEN}</b><span>par changement d'avis</span></div></div>
     <div class="card"><h2 style="margin-top:0">Comment jouer</h2><div class="steps">
       <div><p><b>Inscrivez-vous</b> avec votre e-mail et un pseudonyme. Pas de mot de passe : un code vous est envoyé.</p></div>
       <div><p><b>Choisissez une paire</b> dans chaque catégorie, avant la clôture, 5 minutes avant son premier match.</p></div>
       <div><p><b>Changez d'avis</b> autant que vous voulez jusqu'à la clôture.</p></div>
       <div><p><b>Marquez 10 points</b> quand votre paire est sacrée championne, et suivez votre rang en direct.</p></div>
     </div><p style="margin-top:12px"><a href="#/reglement">Lire le règlement</a></p></div>
-    <h2>Les 12 catégories</h2>
+    <h2>Les ${NCAT} catégories</h2>
     <div class="cats-mini">${(state.cats.length ? state.cats : []).map(c=>`<a href="#/categorie/${c.id}"><b>${String(c.id).padStart(2,'0')}</b>${esc(c.label)}</a>`).join('') || '<p class="muted">Les catégories seront publiées très bientôt.</p>'}</div>
     <div class="card"><h3>À gagner</h3><p class="muted">${esc(CFG.prizes || 'Les lots des meilleurs pronostiqueurs seront annoncés très bientôt.')}</p></div>
     <section class="sponsor photo-band" aria-label="Sponsor officiel" style="background-image:linear-gradient(rgba(27,15,15,.7),rgba(27,15,15,.92)),url('${P('piscine')}')">
@@ -100,8 +102,8 @@
     const done = Object.keys(state.preds).length;
     const chips = [['all','Toutes'],['open','Ouvertes'],['todo','À compléter'],['closed','Fermées'],['done','Terminées']]
       .map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${f===k}">${l}</button>`).join('');
-    return `<h1>Les 12 catégories</h1>
-      ${state.me ? `<p class="muted">${done} catégorie${done>1?'s':''} pronostiquée${done>1?'s':''} sur 12</p><div class="progress" aria-hidden="true"><span style="width:${done/12*100}%"></span></div>` : `<div class="notice n-info">Consultez librement les catégories. <a href="#/connexion"><b>Créez un compte</b></a> pour pronostiquer.</div>`}
+    return `<h1>Les ${NCAT} catégories</h1>
+      ${state.me ? `<p class="muted">${done} catégorie${done>1?'s':''} pronostiquée${done>1?'s':''} sur ${NCAT}</p><div class="progress" aria-hidden="true"><span style="width:${Math.min(100,done/NCAT*100)}%"></span></div>` : `<div class="notice n-info">Consultez librement les catégories. <a href="#/connexion"><b>Créez un compte</b></a> pour pronostiquer.</div>`}
       <div class="chips" role="toolbar" aria-label="Filtrer">${chips}</div>
       ${list.length ? list.map(catRow).join('') : `<p class="muted">Aucune catégorie dans ce filtre.</p>`}`;
   }
@@ -122,7 +124,7 @@
     const sel = state.sel[c.id] ?? mine?.pair_id ?? null;
     const champ = c.champion && c.pairs.find(p=>p.id===c.champion.pair_id);
     let pts = '';
-    if (s==='validee' && state.me) pts = mine && mine.pair_id===c.champion.pair_id ? `<div class="notice n-ok">✓ Bon pronostic : <b>+10 points</b></div>` : `<div class="notice n-bad">✗ ${mine?'Pronostic non gagnant : 0 point':'Pas de pronostic : 0 point'}</div>`;
+    if (s==='validee' && state.me) pts = mine && mine.pair_id===c.champion.pair_id ? `<div class="notice n-ok">✓ Bon pronostic : <b>+${gain(mine)} points</b>${mine.changes?` (10 − ${PEN*mine.changes} pour ${mine.changes} changement${mine.changes>1?'s':''})`:''}</div>` : `<div class="notice n-bad">✗ ${mine?'Pronostic non gagnant : 0 point':'Pas de pronostic : 0 point'}</div>`;
     if (s==='neutralisee') pts = `<div class="notice n-warn">Catégorie neutralisée pour le jeu : 0 point pour tous.</div>`;
     const lock = (!state.me && !c.pairs.length) ? `<div class="notice n-info">Les paires sont réservées aux joueurs inscrits. <a href="#/login">Connecte-toi</a> pour les voir et pronostiquer.</div>` : '';
     const pairs = c.pairs.map(p => {
@@ -138,7 +140,7 @@
       <div class="card small">
         <p>Premier match : <b>${dt(c.first_match_at)}</b></p>
         <p>Clôture des pronostics : <b>${dt(c.closes_at)}</b>${s==='ouverte'?` · dans ${countdown(c.closes_at)}`:''} <span class="muted">(heure de Tunis)</span></p>
-        <p class="muted">Bon choix = 10 points. Les victoires intermédiaires ne rapportent pas de points. <a href="#/reglement">Règlement</a></p>
+        <p class="muted">Bon choix = 10 points. Chaque changement de pronostic coûte ${PEN} points. <a href="#/reglement">Règlement</a></p>${mine && mine.changes ? `<p>Changements effectués : <b>${mine.changes}</b> · gain possible : <b>${gain(mine)} points</b></p>` : ""}
       </div>
       ${pts}${lock}
       ${champ ? `<div class="notice n-info">Paire championne officielle : <b>${esc(pairName(champ))}</b></div>` : ''}
@@ -159,11 +161,11 @@
     const done = Object.keys(state.preds).length; let pts = 0;
     const rows = state.cats.map(c => {
       const s = status(c), m = state.preds[c.id], p = m && c.pairs.find(x=>x.id===m.pair_id), ch = c.champion && c.pairs.find(x=>x.id===c.champion.pair_id);
-      let r = '—'; if (s==='validee'){ r = m && m.pair_id===c.champion.pair_id ? '+10' : '0'; if (r==='+10') pts+=10; } else if (s==='neutralisee') r='0';
+      let r = '—'; if (s==='validee'){ const ok = m && m.pair_id===c.champion.pair_id; r = ok ? '+'+gain(m) : '0'; if (ok) pts+=gain(m); } else if (s==='neutralisee') r='0';
       return `<tr><td><a href="#/categorie/${c.id}"><b>${esc(c.label)}</b></a><br>${badge(s)}</td><td>${p?esc(pairName(p)):'<span class="muted">—</span>'}${ch?`<br><span class="small muted">Champion : ${esc(pairName(ch))}</span>`:''}</td><td class="num-r"><b>${r}</b></td></tr>`; }).join('');
     return `<h1>Mes pronostics</h1>
-      <div class="grid2"><div class="kpi"><b>${done}/12</b>catégories pronostiquées</div><div class="kpi"><b>${pts} pts</b>points validés</div></div>
-      <div class="progress" aria-hidden="true"><span style="width:${done/12*100}%"></span></div>
+      <div class="grid2"><div class="kpi"><b>${done}/${NCAT}</b>catégories pronostiquées</div><div class="kpi"><b>${pts} pts</b>points validés</div></div>
+      <div class="progress" aria-hidden="true"><span style="width:${Math.min(100,done/NCAT*100)}%"></span></div>
       <div class="card" style="padding:4px 10px"><table><thead><tr><th>Catégorie</th><th>Ma paire</th><th class="num-r">Points</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
@@ -171,14 +173,14 @@
     const rows = state.cats.map(c => { const s = status(c), ch = c.champion && c.pairs.find(x=>x.id===c.champion.pair_id);
       return `<div class="card"><h3>${esc(c.label)}</h3>${badge(s)}<p>${s==='validee' ? `★ <b>${esc(pairName(ch))}</b>` : s==='neutralisee' ? 'Catégorie neutralisée, aucun point attribué' : '<span class="muted">Résultat en attente</span>'}</p></div>`; }).join('');
     const v = state.cats.filter(c=>c.champion||c.state==='neutralized').length;
-    return `<h1>Résultats officiels</h1><p class="muted">${v} catégorie${v>1?'s':''} validée${v>1?'s':''} sur 12</p>${rows}`;
+    return `<h1>Résultats officiels</h1><p class="muted">${v} catégorie${v>1?'s':''} validée${v>1?'s':''} sur ${NCAT}</p>${rows}`;
   }
 
   async function ranking(){
     const rows = await B().leaderboard(); const v = state.cats.filter(c=>c.champion||c.state==='neutralized').length;
     const me = rows.find(r=>r.me);
     return `<h1>Classement</h1>
-      <p class="muted small">${v<12?'Classement provisoire · ':''}${v} catégorie${v>1?'s':''} validée${v>1?'s':''} sur 12 · mis à jour ${fmt.format(now())}</p>
+      <p class="muted small">${v<NCAT?'Classement provisoire · ':''}${v} catégorie${v>1?'s':''} validée${v>1?'s':''} sur 12 · mis à jour ${fmt.format(now())}</p>
       ${me ? `<div class="card" style="background:#F2FAD9"><b>Mon rang : ${me.pos}${me.pos===1?'er':'e'}</b> · ${me.points} points · ${me.correct} bon${me.correct>1?'s':''} pronostic${me.correct>1?'s':''}</div>` : ''}
       <div class="card" style="padding:4px 10px"><table><thead><tr><th>#</th><th>Pseudo</th><th class="num-r">Points</th><th class="num-r">Bons choix</th></tr></thead><tbody>
       ${rows.slice(0,200).map(r=>`<tr class="${r.me?'me':''}"><td>${r.pos}</td><td>${esc(r.pseudo)}${r.me?' (moi)':''}</td><td class="num-r">${r.points}</td><td class="num-r">${r.correct}</td></tr>`).join('')}
@@ -189,7 +191,7 @@
     if (!state.me) return needLogin();
     const done = Object.keys(state.preds).length;
     return `<h1>Mon compte</h1>
-      <div class="card"><p><b>${esc(state.me.pseudo)}</b></p><p class="muted">${esc(state.me.email)}</p><p class="small">${done}/12 pronostics</p></div>
+      <div class="card"><p><b>${esc(state.me.pseudo)}</b></p><p class="muted">${esc(state.me.email)}</p><p class="small">${done}/${NCAT} pronostics</p></div>
       ${state.me.isAdmin ? `<a class="btn dark block" href="#/admin">Espace d'administration</a>` : ''}
       <p><a class="btn sec block" href="#/resultats">Résultats officiels</a></p>
       <p><a class="btn sec block" href="#/reglement">Règlement et aide</a></p>
@@ -222,14 +224,15 @@
 
   function rules(){
     return `<h1>Règlement et aide</h1>
-    <div class="card"><h3>Le principe</h3><p>Pour chacune des 12 catégories, vous pronostiquez la paire qui remportera la catégorie. Un pronostic = une paire complète, dans une seule catégorie. Vous n'êtes pas obligé de jouer les 12 catégories. Participation gratuite.</p></div>
+    <div class="card"><h3>Le principe</h3><p>Pour chacune des ${NCAT} catégories, vous pronostiquez la paire qui remportera la catégorie. Un pronostic = une paire complète, dans une seule catégorie. Vous n'êtes pas obligé de jouer toutes les catégories. Participation gratuite.</p></div>
     <div class="card"><h3>Le barème</h3><table><tbody>
       <tr><td>Paire championne correctement pronostiquée</td><td class="num-r"><b>10 points</b></td></tr>
+      <tr><td>Chaque changement de pronostic dans la catégorie</td><td class="num-r">−${PEN} points sur le gain</td></tr>
       <tr><td>Autre paire choisie</td><td class="num-r">0 point</td></tr>
       <tr><td>Pas de pronostic</td><td class="num-r">0 point</td></tr>
       <tr><td>Catégorie neutralisée</td><td class="num-r">0 point pour tous</td></tr></tbody></table>
-      <p class="small muted">Maximum : 120 points. Pas de points négatifs ni de bonus. Les victoires intermédiaires ne rapportent rien : seul le titre compte.</p></div>
-    <div class="card"><h3>La clôture</h3><p>Chaque catégorie ferme 5 minutes avant son premier match (heure de Tunis, l'heure du serveur fait foi). Vous pouvez modifier votre choix jusqu'à la clôture ; le dernier choix remplace le précédent. Après la clôture, plus aucune modification.</p></div>
+      <p class="small muted">Maximum : ${NCAT*10} points. Un bon pronostic changé une fois rapporte 8 points, deux fois 6 points, etc. (minimum 0). Pas de points négatifs. Les victoires intermédiaires ne rapportent rien : seul le titre compte.</p></div>
+    <div class="card"><h3>La clôture</h3><p>Chaque catégorie ferme 5 minutes avant son premier match (heure de Tunis, l'heure du serveur fait foi). Vous pouvez modifier votre choix jusqu'à la clôture ; le dernier choix remplace le précédent, mais chaque changement retire ${PEN} points au gain de la catégorie. Après la clôture, plus aucune modification.</p></div>
     <div class="card"><h3>Le classement</h3><p>Il additionne les points des catégories validées. À égalité de points, les participants sont ex æquo. ${esc(CFG.tiebreak||'Le départage éventuel pour les lots est précisé par l’organisation avant l’ouverture du jeu.')}</p></div>
     <div class="card"><h3>Cas particuliers</h3>
       <p><b>Catégorie reportée</b> : vos choix sont conservés.</p>
@@ -323,7 +326,7 @@
       const list = await B().adminParticipants(state.adminQ||'');
       body = `<input type="search" id="a-q" placeholder="Rechercher un pseudo" value="${esc(state.adminQ||'')}">
         <p class="small muted">${list.length} participant(s)</p>
-        ${list.map(u=>`<details class="card"><summary><b>${esc(u.pseudo)}</b> ${u.status!=='active'?'<span class="badge b-neutral">suspendu</span>':''} · ${Object.keys(u.preds).length}/12 ${u.deletion_requested_at?'· <span style="color:var(--bad)">suppression demandée</span>':''}</summary>
+        ${list.map(u=>`<details class="card"><summary><b>${esc(u.pseudo)}</b> ${u.status!=='active'?'<span class="badge b-neutral">suspendu</span>':''} · ${Object.keys(u.preds).length}/${NCAT} ${u.deletion_requested_at?'· <span style="color:var(--bad)">suppression demandée</span>':''}</summary>
           <p class="small muted">${esc(u.email||'')} ${u.marketing?'· accord marketing':''}</p>
           <table><tbody>${state.cats.map(c=>{ const p=u.preds[c.id]; const pr=p&&c.pairs.find(x=>x.id===p.pair_id); return `<tr><td>${esc(c.label)}</td><td>${pr?esc(pairName(pr)):'—'}</td></tr>`; }).join('')}</tbody></table>
           ${u.status==='active'?`<p><button class="btn danger" data-suspend="${u.id}">Suspendre le compte</button></p>`:`<p class="small">Motif : ${esc(u.suspended_reason||'')}</p>`}</details>`).join('')}`;
@@ -381,7 +384,9 @@
       if (t.dataset.filter){ state.filter = t.dataset.filter; return render(); }
       if (t.dataset.atab){ state.adminTab = t.dataset.atab; return render(); }
       if (t.dataset.pair){ const id = +location.hash.split('/')[2]; state.sel[id] = t.dataset.pair; return render(); }
-      if (t.id==='save'){ const id = +location.hash.split('/')[2]; t.disabled = true; t.textContent = 'Enregistrement…';
+      if (t.id==='save'){ const id = +location.hash.split('/')[2]; const prev = state.preds[id];
+        if (prev && prev.pair_id !== state.sel[id]){ const g = gain({changes:(prev.changes||0)+1}); if (!await ask({title:'Changer de pronostic ?', text:`Chaque changement coûte ${PEN} points. Si cette paire gagne, vous marquerez ${g} point${g>1?'s':''} au lieu de ${gain(prev)}.`, ok:'Changer quand même'})) return; }
+        t.disabled = true; t.textContent = 'Enregistrement…';
         try { await B().savePrediction(id, state.sel[id]); delete state.sel[id]; toast('Pronostic enregistré ✓'); }
         catch(err){ toast(err.message); }
         return go(); }
