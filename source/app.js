@@ -64,7 +64,7 @@
     <section class="landing">
       ${court}
       <svg class="mora-hero" viewBox="0 0 1044.59 217.4" fill="#F7DED7" role="img" aria-label="the mora"><use href="#mora-logo"/></svg>
-      <p class="kick">présente · Championnat de padel Tunisie · 14–19 décembre 2026</p>
+      <p class="kick">présente · Championnat de padel Tunisie · 14–20 décembre 2026</p>
       <h1>Le grand jeu des <em>pronostics</em></h1>
       <p class="lead">Qui soulèvera le titre dans chacune des ${NCAT} catégories ? Choisissez vos paires championnes, marquez 10 points par bon choix et grimpez au classement. C'est gratuit.</p>
       <div class="cta">${state.me ? `<a class="btn" href="#/categories">Mes pronostics · ${done}/${NCAT}</a><a class="btn ghost" href="#/classement">Classement</a>` : `<a class="btn" href="#/connexion">Je participe</a><a class="btn ghost" href="#/categories">Voir les catégories</a>`}</div>
@@ -73,7 +73,7 @@
     <div class="facts"><div><b>${NCAT}</b><span>catégories</span></div><div><b>10</b><span>points par bon choix</span></div><div><b>−${PEN}</b><span>par changement d'avis</span></div></div>
     <div class="card"><h2 style="margin-top:0">Comment jouer</h2><div class="steps">
       <div><p><b>Inscrivez-vous</b> avec votre e-mail et un pseudonyme. Pas de mot de passe : un code vous est envoyé.</p></div>
-      <div><p><b>Choisissez une paire</b> dans chaque catégorie, avant la clôture, 5 minutes avant son premier match.</p></div>
+      <div><p><b>Choisissez une paire</b> dans chaque catégorie, jusqu'au samedi 19 décembre à 23h59, veille des finales.</p></div>
       <div><p><b>Changez d'avis</b> autant que vous voulez jusqu'à la clôture.</p></div>
       <div><p><b>Marquez 10 points</b> quand votre paire est sacrée championne, et suivez votre rang en direct.</p></div>
     </div><p style="margin-top:12px"><a href="#/reglement">Lire le règlement</a></p></div>
@@ -138,7 +138,7 @@
     return `<p><a href="#/categories" class="small">‹ Toutes les catégories</a></p>
       <h1>${esc(c.label)}</h1>${badge(s)}
       <div class="card small">
-        <p>Premier match : <b>${dt(c.first_match_at)}</b></p>
+        ${c.first_match_at?`<p>Premier match : <b>${dt(c.first_match_at)}</b></p>`:''}
         <p>Clôture des pronostics : <b>${dt(c.closes_at)}</b>${s==='ouverte'?` · dans ${countdown(c.closes_at)}`:''} <span class="muted">(heure de Tunis)</span></p>
         <p class="muted">Bon choix = 10 points. Chaque changement de pronostic coûte ${PEN} points. <a href="#/reglement">Règlement</a></p>${mine && mine.changes ? `<p>Changements effectués : <b>${mine.changes}</b> · gain possible : <b>${gain(mine)} points</b></p>` : ""}
       </div>
@@ -232,7 +232,7 @@
       <tr><td>Pas de pronostic</td><td class="num-r">0 point</td></tr>
       <tr><td>Catégorie neutralisée</td><td class="num-r">0 point pour tous</td></tr></tbody></table>
       <p class="small muted">Maximum : ${NCAT*10} points. Un bon pronostic changé une fois rapporte 8 points, deux fois 6 points, etc. (minimum 0). Pas de points négatifs. Les victoires intermédiaires ne rapportent rien : seul le titre compte.</p></div>
-    <div class="card"><h3>La clôture</h3><p>Chaque catégorie ferme 5 minutes avant son premier match (heure de Tunis, l'heure du serveur fait foi). Vous pouvez modifier votre choix jusqu'à la clôture ; le dernier choix remplace le précédent, mais chaque changement retire ${PEN} points au gain de la catégorie. Après la clôture, plus aucune modification.</p></div>
+    <div class="card"><h3>La clôture</h3><p>Les pronostics sont ouverts pendant tout le championnat et ferment la veille des finales, le samedi 19 décembre 2026 à 23h59 (heure de Tunis, l'heure du serveur fait foi). Plus vous attendez, plus vous en savez : c'est pourquoi changer d'avis coûte des points. Vous pouvez modifier votre choix jusqu'à la clôture ; le dernier choix remplace le précédent, mais chaque changement retire ${PEN} points au gain de la catégorie. Après la clôture, plus aucune modification.</p></div>
     <div class="card"><h3>Le classement</h3><p>Il additionne les points des catégories validées. À égalité de points, les participants sont ex æquo. ${esc(CFG.tiebreak||'Le départage éventuel pour les lots est précisé par l’organisation avant l’ouverture du jeu.')}</p></div>
     <div class="card"><h3>Cas particuliers</h3>
       <p><b>Catégorie reportée</b> : vos choix sont conservés.</p>
