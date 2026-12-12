@@ -262,3 +262,6 @@ revoke execute on function public.admin_set_champion(smallint,uuid,text), public
 -- Pénalité : chaque changement de paire coûte 2 points sur le gain (minimum 0)
 -- (appliquée en base par la migration prediction_change_penalty : colonne predictions.changes,
 --  compteur tenu par check_prediction, barème greatest(0, 10 - 2*changes) dans leaderboard)
+
+-- Inscription : prénom, nom, téléphone, e-mail (migration profiles_identity_fields)
+-- pseudo affiché = « Prénom N. », calculé par le trigger profile_identity ; e-mail recopié depuis auth.users

@@ -67,7 +67,7 @@ tr.me td{background:#F2FAD9;font-weight:700}
 .progress{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin:8px 0}
 .progress span{display:block;height:100%;background:var(--accent)}
 label{display:block;font-weight:600;margin:12px 0 6px}
-input[type=text],input[type=email],input[type=datetime-local],input[type=search],select,textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:48px}
+input[type=text],input[type=email],input[type=tel],input[type=datetime-local],input[type=search],select,textarea{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;min-height:48px}
 textarea{min-height:110px}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:12px 0}
 .check input{width:22px;height:22px;margin-top:1px;flex:0 0 auto}

@@ -72,7 +72,7 @@
     </section>
     <div class="facts"><div><b>${NCAT}</b><span>catégories</span></div><div><b>10</b><span>points par bon choix</span></div><div><b>−${PEN}</b><span>par changement d'avis</span></div></div>
     <div class="card"><h2 style="margin-top:0">Comment jouer</h2><div class="steps">
-      <div><p><b>Inscrivez-vous</b> avec votre e-mail et un pseudonyme. Pas de mot de passe : un code vous est envoyé.</p></div>
+      <div><p><b>Inscrivez-vous</b> avec votre nom, votre e-mail et votre téléphone. Pas de mot de passe : un code vous est envoyé.</p></div>
       <div><p><b>Choisissez une paire</b> dans chaque catégorie, jusqu'au samedi 19 décembre à 23h59, veille des finales.</p></div>
       <div><p><b>Changez d'avis</b> autant que vous voulez jusqu'à la clôture.</p></div>
       <div><p><b>Marquez 10 points</b> quand votre paire est sacrée championne, et suivez votre rang en direct.</p></div>
@@ -182,7 +182,7 @@
     return `<h1>Classement</h1>
       <p class="muted small">${v<NCAT?'Classement provisoire · ':''}${v} catégorie${v>1?'s':''} validée${v>1?'s':''} sur 12 · mis à jour ${fmt.format(now())}</p>
       ${me ? `<div class="card" style="background:#F2FAD9"><b>Mon rang : ${me.pos}${me.pos===1?'er':'e'}</b> · ${me.points} points · ${me.correct} bon${me.correct>1?'s':''} pronostic${me.correct>1?'s':''}</div>` : ''}
-      <div class="card" style="padding:4px 10px"><table><thead><tr><th>#</th><th>Pseudo</th><th class="num-r">Points</th><th class="num-r">Bons choix</th></tr></thead><tbody>
+      <div class="card" style="padding:4px 10px"><table><thead><tr><th>#</th><th>Joueur</th><th class="num-r">Points</th><th class="num-r">Bons choix</th></tr></thead><tbody>
       ${rows.slice(0,200).map(r=>`<tr class="${r.me?'me':''}"><td>${r.pos}</td><td>${esc(r.pseudo)}${r.me?' (moi)':''}</td><td class="num-r">${r.points}</td><td class="num-r">${r.correct}</td></tr>`).join('')}
       </tbody></table></div><p class="small muted">Les participants à égalité de points sont ex æquo.</p>`;
   }
@@ -191,7 +191,7 @@
     if (!state.me) return needLogin();
     const done = Object.keys(state.preds).length;
     return `<h1>Mon compte</h1>
-      <div class="card"><p><b>${esc(state.me.pseudo)}</b></p><p class="muted">${esc(state.me.email)}</p><p class="small">${done}/${NCAT} pronostics</p></div>
+      <div class="card"><p><b>${esc(state.me.first?state.me.first+' '+state.me.last:state.me.pseudo)}</b></p><p class="muted">${esc(state.me.email)}${state.me.phone?' · '+esc(state.me.phone):''}</p><p class="small muted">Nom affiché dans le classement : ${esc(state.me.pseudo)}</p><p class="small">${done}/${NCAT} pronostics</p></div>
       ${state.me.isAdmin ? `<a class="btn dark block" href="#/admin">Espace d'administration</a>` : ''}
       <p><a class="btn sec block" href="#/resultats">Résultats officiels</a></p>
       <p><a class="btn sec block" href="#/reglement">Règlement et aide</a></p>
@@ -202,13 +202,16 @@
   function login(){
     if (state.me) { location.hash = '#/categories'; return ''; }
     const step = state.loginStep || 'email';
-    if (step==='profile') return `<h1>Votre pseudonyme</h1>
-      <form id="f-profile" class="card"><label for="pseudo">Pseudonyme affiché dans le classement</label>
-      <input id="pseudo" type="text" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_.\\- ]+" autocomplete="nickname">
-      <p class="small muted">3 à 24 caractères : lettres, chiffres, espace, point, tiret.</p>
-      <label class="check"><input type="checkbox" id="rules" required> J'accepte le <a href="#/reglement" target="_blank">règlement</a> et la politique de confidentialité.</label>
-      <label class="check"><input type="checkbox" id="mkt"> J'accepte de recevoir des informations de l'organisation et de ses partenaires (facultatif).</label>
-      <button class="btn block">Commencer à jouer</button><p id="msg" role="alert"></p></form>`;
+    if (step==='profile'){ const pi = state.pinfo || {}; return `<h1>Vos informations</h1>
+      <form id="f-profile" class="card">
+      ${pi.email?`<p class="small muted">E-mail : <b>${esc(pi.email)}</b></p>`:''}
+      <div class="grid2"><div><label for="first">Prénom</label><input id="first" type="text" required maxlength="60" autocomplete="given-name" value="${esc(pi.first||'')}"></div>
+      <div><label for="last">Nom</label><input id="last" type="text" required maxlength="60" autocomplete="family-name" value="${esc(pi.last||'')}"></div></div>
+      <label for="phone">Téléphone</label><input id="phone" type="tel" required inputmode="tel" autocomplete="tel" placeholder="+216 20 123 456" pattern="\\+?[0-9 ().\\-]{8,20}" value="${esc(pi.phone||'')}">
+      <p class="small muted">Le classement affiche seulement votre prénom et l'initiale de votre nom. Votre e-mail et votre téléphone servent uniquement à vous contacter si vous gagnez.</p>
+      <label class="check"><input type="checkbox" id="rules" required><span>J'accepte le <a href="#/reglement" target="_blank">règlement</a> et la politique de confidentialité.</span></label>
+      <label class="check"><input type="checkbox" id="mkt"><span>J'accepte de recevoir des informations de l'organisation et de ses partenaires (facultatif).</span></label>
+      <button class="btn block">Commencer à jouer</button><p id="msg" role="alert"></p></form>`; }
     if (step==='code') return `<h1>Entrez votre code</h1>
       <form id="f-code" class="card"><p>Un code à 6 chiffres a été envoyé à <b>${esc(state.loginEmail)}</b>.</p>
       ${B().mode==='demo'?'<div class="notice n-warn">Démo : tapez n’importe quel code à 6 chiffres.</div>':''}
@@ -241,7 +244,7 @@
       <p><b>Catégorie annulée ou sans champion</b> : neutralisée, 0 point pour tous.</p>
       <p><b>Champion désigné par forfait</b> : la paire déclarée championne par l'organisation compte.</p>
       <p><b>Résultat corrigé</b> : les points et le classement sont recalculés.</p></div>
-    <div class="card"><h3>Vos données</h3><p class="small">Seul votre pseudonyme et vos statistiques de jeu sont visibles publiquement ; vos choix restent privés. Vous pouvez demander la suppression de votre compte depuis « Mon compte ».</p></div>
+    <div class="card"><h3>Vos données</h3><p class="small">Seuls votre prénom, l'initiale de votre nom et vos points sont visibles dans le classement ; vos choix, votre e-mail et votre téléphone restent privés (visibles uniquement par l'organisation). Vous pouvez demander la suppression de votre compte depuis « Mon compte ».</p></div>
     <div class="card"><h3>Contact</h3><p>${esc(CFG.contact||'Contact de l’organisation : [à compléter]')}</p></div>`;
   }
 
@@ -324,9 +327,9 @@
         <button class="btn dark" style="margin-top:10px">${ch?'Corriger le champion':'Prévisualiser et valider'}</button></form>`; }).join('');
     if (t==='participants'){
       const list = await B().adminParticipants(state.adminQ||'');
-      body = `<input type="search" id="a-q" placeholder="Rechercher un pseudo" value="${esc(state.adminQ||'')}">
+      body = `<input type="search" id="a-q" placeholder="Rechercher un nom, e-mail, téléphone" value="${esc(state.adminQ||'')}">
         <p class="small muted">${list.length} participant(s)</p>
-        ${list.map(u=>`<details class="card"><summary><b>${esc(u.pseudo)}</b> ${u.status!=='active'?'<span class="badge b-neutral">suspendu</span>':''} · ${Object.keys(u.preds).length}/${NCAT} ${u.deletion_requested_at?'· <span style="color:var(--bad)">suppression demandée</span>':''}</summary>
+        ${list.map(u=>`<details class="card"><summary><b>${esc(u.first?u.first+' '+u.last:u.pseudo)}</b> <span class="small muted">${esc(u.email||'')}${u.phone?' · '+esc(u.phone):''}</span> ${u.status!=='active'?'<span class="badge b-neutral">suspendu</span>':''} · ${Object.keys(u.preds).length}/${NCAT} ${u.deletion_requested_at?'· <span style="color:var(--bad)">suppression demandée</span>':''}</summary>
           <p class="small muted">${esc(u.email||'')} ${u.marketing?'· accord marketing':''}</p>
           <table><tbody>${state.cats.map(c=>{ const p=u.preds[c.id]; const pr=p&&c.pairs.find(x=>x.id===p.pair_id); return `<tr><td>${esc(c.label)}</td><td>${pr?esc(pairName(pr)):'—'}</td></tr>`; }).join('')}</tbody></table>
           ${u.status==='active'?`<p><button class="btn danger" data-suspend="${u.id}">Suspendre le compte</button></p>`:`<p class="small">Motif : ${esc(u.suspended_reason||'')}</p>`}</details>`).join('')}`;
@@ -407,10 +410,10 @@
         if (!r) return; const n = await B().adminChangePair(p.id, r.p1, r.p2, r.reason); toast(`Paire modifiée · ${n||0} pronostic(s) annulé(s)`); return go(); }
       if (t.dataset.suspend){ const r = await ask({title:'Suspendre le compte', inputs:[{name:'reason',label:'Motif',required:true}], ok:'Suspendre', danger:true}); if (!r) return; await B().adminSuspend(t.dataset.suspend, r.reason); toast('Compte suspendu'); return go(); }
       if (t.dataset.export){ const k = t.dataset.export, pn = id => pairName(state.cats.flatMap(c=>c.pairs).find(p=>p.id===id)), cl = id => state.cats.find(c=>c.id===id)?.label;
-        if (k==='classement'){ const r = await B().leaderboard(); download('classement.csv', [['Rang','Pseudo','Points','Bons choix'], ...r.map(x=>[x.pos,x.pseudo,x.points,x.correct])]); }
-        if (k==='pronostics'){ const r = await B().adminAllPredictions(); download('pronostics.csv', [['Pseudo','Catégorie','Paire','Enregistré le'], ...r.map(x=>[x.pseudo, cl(x.category_id), pn(x.pair_id), x.updated_at])]); }
+        if (k==='classement'){ const r = await B().leaderboard(); download('classement.csv', [['Rang','Joueur','Points','Bons choix'], ...r.map(x=>[x.pos,x.pseudo,x.points,x.correct])]); }
+        if (k==='pronostics'){ const r = await B().adminAllPredictions(); download('pronostics.csv', [['Prénom','Nom','E-mail','Téléphone','Catégorie','Paire','Changements','Enregistré le'], ...r.map(x=>[x.first||x.pseudo, x.last||'', x.email||'', x.phone||'', cl(x.category_id), pn(x.pair_id), x.changes||0, x.updated_at])]); }
         if (k==='champions'){ download('champions.csv', [['Catégorie','Statut','Paire championne'], ...state.cats.map(c=>[c.label, status(c), c.champion?pn(c.champion.pair_id):''])]); }
-        if (k==='participants'){ const r = await B().adminParticipants(''); download('participants.csv', [['Pseudo','E-mail','Statut','Accord marketing','Pronostics','Suppression demandée'], ...r.map(u=>[u.pseudo,u.email||'',u.status,u.marketing?'oui':'non',Object.keys(u.preds).length,u.deletion_requested_at||''])]); }
+        if (k==='participants'){ const r = await B().adminParticipants(''); download('participants.csv', [['Prénom','Nom','E-mail','Téléphone','Affiché','Statut','Accord marketing','Pronostics','Suppression demandée'], ...r.map(u=>[u.first||'',u.last||'',u.email||'',u.phone||'',u.pseudo,u.status,u.marketing?'oui':'non',Object.keys(u.preds).length,u.deletion_requested_at||''])]); }
         return; }
     } catch(err){ toast(err.message); }
   });
@@ -423,8 +426,8 @@
     const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = true;
     try {
       if (f.id==='f-email'){ const email = $('#email').value.trim(); await B().sendCode(email); state.loginEmail = email; state.loginStep = 'code'; return render(); }
-      if (f.id==='f-code'){ const r = await B().verifyCode(state.loginEmail, $('#code').value.trim()); if (r.needsProfile){ state.loginStep = 'profile'; return render(); } state.loginStep = null; location.hash = '#/categories'; return go(); }
-      if (f.id==='f-profile'){ await B().createProfile($('#pseudo').value.trim(), $('#mkt').checked); state.loginStep = null; location.hash = '#/categories'; toast('Bienvenue !'); return go(); }
+      if (f.id==='f-code'){ const r = await B().verifyCode(state.loginEmail, $('#code').value.trim()); if (r.needsProfile){ state.pinfo = B().pendingInfo ? await B().pendingInfo() : {}; state.loginStep = 'profile'; return render(); } state.loginStep = null; location.hash = '#/categories'; return go(); }
+      if (f.id==='f-profile'){ await B().createProfile({first:$('#first').value.trim(), last:$('#last').value.trim(), phone:$('#phone').value.trim(), marketing:$('#mkt').checked}); state.loginStep = null; location.hash = '#/categories'; toast('Bienvenue !'); return go(); }
       if (f.dataset.cat){ const id = +f.dataset.cat, first = fromLocalInput(f.first.value); let closes = fromLocalInput(f.closes.value);
         if (!closes && first) closes = new Date(new Date(first) - 5*60000).toISOString();
         await B().adminUpdateCategory(id, {first_match_at:first, closes_at:closes, published:f.published.value==='1', state:f.state.value}, f.reason.value); toast('Catégorie enregistrée'); return go(); }
@@ -440,7 +443,7 @@
   (async () => {
     try {
       await B().init(CFG);
-      if (B().pendingProfile && await B().pendingProfile()){ state.loginStep = 'profile'; location.hash = '#/connexion'; }
+      if (B().pendingProfile && await B().pendingProfile()){ state.pinfo = B().pendingInfo ? await B().pendingInfo() : {}; state.loginStep = 'profile'; location.hash = '#/connexion'; }
       await go();
     } catch(e){ view().innerHTML = `<div class="notice n-bad">Impossible de charger le jeu : ${esc(e.message)}</div>`; }
   })();

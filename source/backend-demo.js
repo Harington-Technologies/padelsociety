@@ -41,7 +41,7 @@
     mode:'demo',
     async init(){ load(); return true; },
     serverNow(){ return delay(now()); },
-    async session(){ const d=load(); if (!d.me) return null; const u=d.users[d.me]; return {id:d.me, email:u.email, pseudo:u.pseudo, status:u.status, marketing:u.marketing, isAdmin:d.admin, deletion_requested_at:u.deletion_requested_at||null}; },
+    async session(){ const d=load(); if (!d.me) return null; const u=d.users[d.me]; return {id:d.me, email:u.email, pseudo:u.pseudo, first:u.first, last:u.last, phone:u.phone, status:u.status, marketing:u.marketing, isAdmin:d.admin, deletion_requested_at:u.deletion_requested_at||null}; },
     async sendCode(email){ load()._pending = email.toLowerCase(); return delay(true); },
     async verifyCode(email, code){
       if (!/^\d{6}$/.test(code)) throw new Error('Code invalide : 6 chiffres attendus (en démo, n’importe quel code à 6 chiffres).');
@@ -49,9 +49,11 @@
       if (found){ d.me = found[0]; save(); return {needsProfile:false}; }
       d._newEmail = email.toLowerCase(); return {needsProfile:true};
     },
-    async createProfile(pseudo, marketing){
-      const d = load(); if (Object.values(d.users).some(u=>u.pseudo.toLowerCase()===pseudo.toLowerCase())) throw new Error('Ce pseudonyme est déjà pris.');
-      const id = 'u'+uid(); d.users[id] = {pseudo, email:d._newEmail||'demo@exemple.tn', status:'active', marketing:!!marketing, created_at:now().toISOString()}; d.preds[id]={}; d.me=id; save(); return true;
+    async pendingInfo(){ return {email: load()._newEmail||''}; },
+    async createProfile(info){
+      const d = load(); if (!/^\+?[0-9 ().-]{8,20}$/.test(info.phone||'')) throw new Error('Numéro de téléphone invalide.');
+      const first = info.first.trim().replace(/\b\w/g,c=>c.toUpperCase()), last = info.last.trim().toUpperCase();
+      const id = 'u'+uid(); d.users[id] = {pseudo:first+' '+last[0]+'.', first, last, phone:info.phone.trim(), email:d._newEmail||'demo@exemple.tn', status:'active', marketing:!!info.marketing, created_at:now().toISOString()}; d.preds[id]={}; d.me=id; save(); return true;
     },
     async signOut(){ load().me = null; save(); },
     async requestDeletion(){ const d=load(); d.users[d.me].deletion_requested_at = now().toISOString(); save(); },
