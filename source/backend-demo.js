@@ -1,8 +1,8 @@
 /* Mode démo : toutes les données restent dans ce navigateur (données fictives). */
 (function(){
-  const KEY = 'pronos_padel_demo_v1';
+  const KEY = 'pronos_padel_demo_v1-v2';
   const TZ = '+01:00';
-  const LABELS = ['U12 hommes','U12 femmes','U14 hommes','U14 femmes','U16 hommes','U16 femmes','U18 hommes','U18 femmes','Seniors hommes','Seniors femmes','Vétérans hommes','Vétérans femmes'];
+  const CATS = [[1,'U12 Garçons',0],[3,'U14 Garçons',0],[4,'U14 Filles',1],[5,'U16 Garçons',0],[7,'U18 Garçons',0],[8,'U18 Filles',1],[9,'Seniors',0],[10,'Dames',1],[11,'Vétérans Messieurs',0],[12,'Vétérans Dames',1]];
   const H = ['Amine','Yassine','Skander','Omar','Mehdi','Karim','Rayen','Ilyes','Hamza','Nour','Aziz','Fares','Selim','Ayoub','Malek','Youssef'];
   const F = ['Lina','Yasmine','Sarra','Ines','Meriem','Nour','Amira','Rim','Salma','Eya','Hiba','Mariem','Asma','Lilia','Ons','Farah'];
   const L = 'ABCDEFGHIJKLMNOPRSTZ';
@@ -11,21 +11,19 @@
   function rnd(seed){ let s = seed; return () => (s = (s*9301+49297)%233280)/233280; }
   function seed(){
     const r = rnd(42), cats = [];
-    for (let i=1;i<=12;i++){
-      const women = i%2===0, names = women?F:H, pairs=[];
+    const close = new Date(`2026-12-19T23:59:00${TZ}`).toISOString();
+    for (const [i,label,women] of CATS){
+      const names = women?F:H, pairs=[];
       const n = 6 + Math.floor(r()*3);
       for (let k=0;k<n;k++){
         const a = names[Math.floor(r()*names.length)], b = names[Math.floor(r()*names.length)];
         pairs.push({id:'p'+i+'_'+k, player1:a+' '+L[Math.floor(r()*L.length)]+'.', player2:b+' '+L[Math.floor(r()*L.length)]+'.', status:'inscrite'});
       }
-      const day = 14 + Math.floor((i-1)/2.4);
-      const hour = 9 + ((i*3)%9);
-      const first = new Date(`2026-12-${String(Math.min(day,19)).padStart(2,'0')}T${String(hour).padStart(2,'0')}:00:00${TZ}`);
-      cats.push({id:i,label:LABELS[i-1],first_match_at:first.toISOString(),closes_at:new Date(first-5*60000).toISOString(),published:true,state:'open',pairs});
+      cats.push({id:i,label,first_match_at:null,closes_at:close,published:true,state:'open',pairs});
     }
     const users = {}, preds = {};
-    const pseudos = ['SmashTunis','LobMaster','PadelNour','Vibora_23','BandejaQueen','Chiquita','ElMuro','ReboteKing','Sfax_Padel','Bizerte_Lob','LaMarsaSmash','Djerba_Volley','Carthage_Padel','Gammarth_Ace','Sousse_Drop','Nabeul_Net','Hammamet_Top','Menzah_Duo','Ennasr_Smash','Lac2_Padel'];
-    pseudos.forEach((p,j)=>{ const id='bot'+j; users[id]={pseudo:p,email:p.toLowerCase()+'@exemple.tn',status:'active',marketing:false,created_at:new Date().toISOString()};
+    const pseudos = ['Amine B.','Sarra K.','Yassine M.','Ines T.','Skander H.','Meriem J.','Omar G.','Nour S.','Karim D.','Eya R.','Fares L.','Lilia Z.','Mehdi A.','Salma F.','Aziz N.','Hiba C.','Selim O.','Amira E.','Youssef P.','Rim T.'];
+    pseudos.forEach((p,j)=>{ const id='bot'+j; users[id]={pseudo:p,email:p.toLowerCase().replace(/[^a-z]/g,'')+'@exemple.tn',status:'active',marketing:false,created_at:new Date().toISOString()};
       preds[id]={}; cats.forEach(c=>{ if (r()<0.75){ preds[id][c.id]={pair_id:c.pairs[Math.floor(r()*Math.min(4,c.pairs.length))].id, created_at:new Date().toISOString(), updated_at:new Date().toISOString()}; } }); });
     return {v:1, users, me:null, admin:false, cats, preds, champions:[], audit:[], offset:0};
   }
